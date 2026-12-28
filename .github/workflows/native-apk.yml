@@ -1,0 +1,18 @@
+name: Publish signed Android APK
+on:
+  push:
+    branches: [native-android-v2]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat release-parts/*.part > tsd-scanner-native-2.apk
+          echo 'bab5d5ed311c9e53daff2969a5414ac372bbafd56154994c0f156b0086055cea  tsd-scanner-native-2.apk' | sha256sum -c
+          gh release create v2.0-native-preview tsd-scanner-native-2.apk --target "$GITHUB_SHA" --prerelease --title 'Нативный сканер для Android' --notes 'Тестовая версия. Учётки из Chrome автоматически не переносятся.'
